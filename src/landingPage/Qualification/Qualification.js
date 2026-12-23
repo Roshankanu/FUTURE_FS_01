@@ -1,61 +1,77 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import React from 'react';
+
+const QUALIFICATIONS = [
+  {
+    period: 'Bachelor Degree',
+    institution: 'Purwanchal Engineering Campus (IOE - ERC)',
+    degree: 'Bachelor in Computer Engineering',
+    description:
+      'Studying core engineering concepts including Software Development, Computer Networks, DSA, Databases, Distributed Systems, and Web Technologies.',
+    link: 'https://www.ioepc.edu.np/',
+    linkLabel: 'Visit Campus',
+  },
+  {
+    period: 'Higher Secondary (+2)',
+    institution: 'Om National Academy',
+    degree: '+2 Science',
+    description:
+      'Completed higher secondary education with a focus on Physics, Mathematics, and foundational computing.',
+    link: 'https://omnational.com.np/',
+    linkLabel: 'More About It',
+  },
+  {
+    period: 'Secondary School',
+    institution: 'Sesame International Secondary School',
+    degree: 'Up to SEE',
+    description:
+      'Built strong academic fundamentals in mathematics, science, and analytical problem-solving.',
+    link: 'https://www.facebook.com/sesameinternationalschool/',
+    linkLabel: 'More About It',
+  },
+];
 
 function Qualification() {
   return (
-    <>
+    <section className="section-block">
       <div className="container">
-        <div className="row">
-          <h1 className="serviceHeading mt-5 my-5">
-            My <span>Qualifiction</span>
-          </h1>
-          
-          <div className="col-6">
-            <div className="card boxQuali">
-              <div className="card-body">
-                <h5 className="card-title">Nawayug Academy</h5>
-                <p className="card-text">UP to SEE.</p>
-                <Link to="https://nawayug.edu.np/"   target="_blank" rel="noopener noreferrer" className=" btncsQuali">
-                  <span className="qualiSpan" aria-hidden="true"></span>
-                  <span className="qualiLabel">More About It.</span>
-                </Link>
-              </div>
-            </div>
-          </div>
-          <div className="col-7"></div>
+        <div className="section-header">
+          <div className="section-kicker">Academic Journey</div>
+          <h2 className="serviceHeading">
+            My <span>Qualification</span>
+          </h2>
+          <p className="section-subtitle">
+            My educational background in Computer Engineering and Science.
+          </p>
         </div>
-        <div className="row mt-1">
-          <div className="col-6"></div>
-          <div className="col-6">
-            <div className="card boxQuali">
-              <div className="card-body">
-                <h5 className="card-title">Greenland Secondary School</h5>
-                <p className="card-text">+2</p>
-                <Link to="https://greenlandcollege.edu.np/" className=" btncsQuali">
-                  <span className="qualiSpan" aria-hidden="true"></span>
-                  <span className="qualiLabel">More About It</span>
-                </Link>
+
+        <div className="timeline">
+          {QUALIFICATIONS.map((item, index) => (
+            <div
+              key={item.institution}
+              className={`timeline-item ${index % 2 === 0 ? 'left' : 'right'}`}
+            >
+              <span className="timeline-dot" aria-hidden="true" />
+              <div className="glass-card timeline-card">
+                <span className="timeline-period">{item.period}</span>
+                <h3>{item.institution}</h3>
+                <div className="degree">{item.degree}</div>
+                <p>{item.description}</p>
+                <a
+                  href={item.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-outline-accent"
+                  style={{ padding: '8px 16px', fontSize: '0.86rem' }}
+                >
+                  <span>{item.linkLabel}</span>
+                  <i className="fa-solid fa-arrow-up-right-from-square" />
+                </a>
               </div>
             </div>
-          </div>
-        </div>
-        <div className="row mt-1">
-          <div className="col-6">
-            <div className="card boxQuali">
-              <div className="card-body">
-                <h5 className="card-title">Purwanchal Engineering Campus-ERC</h5>
-                <p className="card-text">Bachelor In Computer Engineering.</p>
-                <Link to="https://www.ioepc.edu.np/" className="btncsQuali">
-                  <span className="qualiSpan" aria-hidden="true"></span>
-                  <span className="qualiLabel">Learn More</span>
-                </Link>
-              </div>
-            </div>
-          </div>
-          <div className="col-7"></div>
+          ))}
         </div>
       </div>
-    </>
+    </section>
   );
 }
 

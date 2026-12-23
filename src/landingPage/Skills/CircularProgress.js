@@ -1,35 +1,55 @@
-import * as React from 'react';
+import React from 'react';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import Typography from '@mui/material/Typography';
 
 const defaultSkills = [
   { name: 'MongoDB', icon: 'fa-solid fa-leaf', value: 80 },
-  { name: 'Express.js', icon: 'fa-solid fa-server', value: 70 },
-  { name: 'React.js', icon: 'fa-brands fa-react', value: 65 },
-  { name: 'Node.js', icon: 'fa-brands fa-node-js', value: 76 },
+  { name: 'Express.js', icon: 'fa-solid fa-server', value: 72 },
+  { name: 'React.js', icon: 'fa-brands fa-react', value: 75 },
+  { name: 'Node.js', icon: 'fa-brands fa-node-js', value: 78 },
 ];
 
-function CircularProgressWithLabel({ name, icon, value }) {
-  const progressId = React.useId();
+function RadialSkill({ name, icon, value, active }) {
+  const [count, setCount] = React.useState(0);
+
+  React.useEffect(() => {
+    if (!active) return;
+    const interval = setInterval(() => {
+      setCount((prev) => {
+        if (prev >= value) {
+          clearInterval(interval);
+          return value;
+        }
+        return prev + 2 > value ? value : prev + 2;
+      });
+    }, 24);
+    return () => clearInterval(interval);
+  }, [active, value]);
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.2 }}>
       <Box sx={{ position: 'relative', display: 'inline-flex' }}>
         <CircularProgress
           variant="determinate"
-          value={value}
-          aria-labelledby={progressId}
-          size={70}
-          thickness={2}
-          sx={{ color: '#0ef' }}
+          value={100}
+          size={88}
+          thickness={3.2}
+          sx={{ color: 'rgba(148, 163, 184, 0.18)', position: 'absolute' }}
+        />
+        <CircularProgress
+          variant="determinate"
+          value={count}
+          size={88}
+          thickness={3.2}
+          sx={{
+            color: 'var(--accent)',
+            '& .MuiCircularProgress-circle': { strokeLinecap: 'round' },
+          }}
         />
         <Box
           sx={{
-            top: 0,
-            left: 0,
-            bottom: 0,
-            right: 0,
+            inset: 0,
             position: 'absolute',
             display: 'flex',
             flexDirection: 'column',
@@ -37,75 +57,53 @@ function CircularProgressWithLabel({ name, icon, value }) {
             justifyContent: 'center',
           }}
         >
-          <i className={icon} style={{ color: '#0ef', fontSize: '1.1rem' }} aria-hidden="true" />
-          <Typography variant="caption" component="div" sx={{ color: '#fff', fontWeight: 700 }}>
-            {`${value}%`}
+          <i className={icon} style={{ color: 'var(--accent)', fontSize: '1.15rem' }} aria-hidden="true" />
+          <Typography variant="caption" sx={{ color: 'var(--text)', fontWeight: 700, mt: 0.2 }}>
+            {count}%
           </Typography>
         </Box>
       </Box>
-      <Typography id={progressId} variant="body1" sx={{ color: '#fff', fontWeight: 700 }}>
+      <Typography variant="body2" sx={{ color: 'var(--text)', fontWeight: 600 }}>
         {name}
       </Typography>
     </Box>
   );
 }
 
-export default function CircularProgressSection({ skills = defaultSkills, title = 'MERN Stack' }) {
-  const [progressValues, setProgressValues] = React.useState(skills.map(() => 0));
+export default function CircularProgressSection({
+  skills = defaultSkills,
+  title = 'MERN Stack',
+}) {
+  const ref = React.useRef(null);
+  const [visible, setVisible] = React.useState(false);
 
   React.useEffect(() => {
-    setProgressValues(skills.map(() => 0));
-
-    const interval = window.setInterval(() => {
-      setProgressValues((currentValues) => {
-        let hasUpdated = false;
-
-        const nextValues = currentValues.map((currentValue, index) => {
-          const targetValue = skills[index].value;
-          if (currentValue >= targetValue) {
-            return targetValue;
-          }
-
-          hasUpdated = true;
-          return Math.min(currentValue + 1, targetValue);
-        });
-
-        if (!hasUpdated) {
-          window.clearInterval(interval);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
         }
-
-        return nextValues;
-      });
-    }, 20);
-
-    return () => window.clearInterval(interval);
-  }, [skills]);
+      },
+      { threshold: 0.25 }
+    );
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <Box
-      sx={{
-        p: 4,
-        borderRadius: 4,
-        backgroundColor: 'rgba(255, 255, 255, 0.06)'
-        ,
-        border: '1px solid rgba(0, 238, 255, 0.18)',
-        boxShadow: '0 0 30px rgba(0, 238, 255, 0.08)',
-      }}
-    >
-      <h3 className="mt-0 mb-4" style={{ color: 'white' }}>
-        {title}
+    <div ref={ref} className="glass-card skill-panel">
+      <h3 className="skill-panel-title">
+        <i className="fa-solid fa-cubes" aria-hidden="true" />
+        <span>{title}</span>
       </h3>
       <div className="row g-4 justify-content-center">
-        {skills.map((skill, index) => (
-          <div className="col-6 col-md-6 col-lg-6" key={skill.name}>
-            <CircularProgressWithLabel
-              name={skill.name}
-              icon={skill.icon}
-              value={progressValues[index]}
-            />
+        {skills.map((skill) => (
+          <div className="col-6" key={skill.name}>
+            <RadialSkill {...skill} active={visible} />
           </div>
         ))}
       </div>
-    </Box>
+    </div>
   );
 }
