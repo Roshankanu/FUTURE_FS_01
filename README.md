@@ -26,6 +26,10 @@ A modern, fully responsive personal portfolio built with **React**, **React Rout
 
 ---
 
+## Live Demo
+
+Check out the deployed application here: [https://roshankr.vercel.app/home](https://roshankr.vercel.app/home)
+
 ## 📂 Project Structure
 
 ```text
